@@ -1,7 +1,8 @@
 """Giao diện dòng lệnh cho trò chơi Caro."""
 
 from config import (
-    ALGORITHMS, DEFAULT_DEPTH, DEFAULT_LIMIT, EXPLORATIONS, ITERATIONS, MAX_DEPTH, MCTS, MINIMAX
+    ALGORITHMS, DEFAULT_DEPTH, DEFAULT_LIMIT, EXPLORATIONS, ITERATIONS, MAX_DEPTH,
+    MCTS_ALGORITHMS, MINIMAX
 )
 from game.board import COLUMNS, EMPTY, O, SIZE, SYMBOLS, X, wins_at
 from game.game import choose_ai_move, move_label, new_board
@@ -84,7 +85,9 @@ def launch_cli():
         algorithms = {}
         for player in (X, O):
             if player != human:
-                index = read_number(f"Thuật toán cho máy {SYMBOLS[player]} [2]: ", 1, 3, 2)
+                index = read_number(
+                    f"Thuật toán cho máy {SYMBOLS[player]} [2]: ", 1, len(ALGORITHMS), 2
+                )
                 algorithms[player] = ALGORITHMS[index - 1]
 
         depth, limit = DEFAULT_DEPTH, DEFAULT_LIMIT
@@ -97,7 +100,7 @@ def launch_cli():
             limit = read_number(
                 f"Số nước ứng viên tối đa (1–12) [{DEFAULT_LIMIT}]: ", 1, 12, DEFAULT_LIMIT
             )
-        if MCTS in algorithms.values():
+        if any(algorithm in MCTS_ALGORITHMS for algorithm in algorithms.values()):
             print(" · ".join(f"{index} = {value}" for index, value in enumerate(ITERATIONS, 1)))
             iterations = ITERATIONS[read_number("Chọn số lượt mô phỏng [2]: ", 1, 3, 2) - 1]
             print(" · ".join(f"{index} = {value}" for index, value in enumerate(EXPLORATIONS, 1)))

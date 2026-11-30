@@ -6,7 +6,8 @@ from threading import Event
 from tkinter import ttk
 
 from config import (
-    ALGORITHMS, DEFAULT_DEPTH, DEFAULT_LIMIT, EXPLORATIONS, ITERATIONS, MAX_DEPTH, MCTS, MINIMAX
+    ALGORITHMS, DEFAULT_DEPTH, DEFAULT_LIMIT, EXPLORATIONS, ITERATIONS, MAX_DEPTH,
+    MCTS, MCTS_ALGORITHMS, MCTS_HEURISTIC, MINIMAX, RANDOM, RANDOM_GUIDED
 )
 from game.board import COLUMNS, EMPTY, O, SIZE, SYMBOLS, X, inside, wins_at
 from game.game import choose_ai_move, move_label, new_board
@@ -17,11 +18,17 @@ class CaroWindow:
     MARGIN = 34
     PAPER = "#f4f1eb"
     INK = "#24342e"
-    MUTED = "#53655d"
     SURFACE = "#e8e3da"
     COLORS = {X: "#226455", O: "#ab492f"}
     HUMAN_MODE = "Người đấu với máy"
     AI_MODE = "Máy đấu với máy"
+    SEARCH_STATUS = {
+        RANDOM: "Đang bốc thăm một ô trống…",
+        RANDOM_GUIDED: "Đang kiểm tra nước thắng, chặn và xếp hạng…",
+        MINIMAX: "Đang duyệt cây và cắt tỉa Alpha-Beta…",
+        MCTS: "Đang tìm kiếm UCT và mô phỏng ngẫu nhiên…",
+        MCTS_HEURISTIC: "Đang kiểm tra chiến thuật và mô phỏng có ưu tiên…",
+    }
 
     def __init__(self, root):
         self.root = root
@@ -48,14 +55,21 @@ class CaroWindow:
         turns = tk.Frame(panel, bg=self.PAPER)
         turns.pack(fill="x")
         self.turn_labels = {}
+        self.machine_labels = {}
         for column, player in enumerate((X, O)):
             turns.columnconfigure(column, weight=1, uniform="turns")
+            padding = (0, 4) if player == X else (4, 0)
             label = tk.Label(turns, font=("Segoe UI", 11, "bold"), pady=10)
-            label.grid(row=0, column=column, sticky="ew", padx=(0, 4) if player == X else (4, 0))
+            label.grid(row=0, column=column, sticky="ew", padx=padding)
             self.turn_labels[player] = label
+            details = tk.Label(
+                turns, bg=self.SURFACE, fg=self.INK, font=("Segoe UI", 9),
+                anchor="nw", justify="left", wraplength=176, padx=8, pady=8
+            )
+            details.grid(row=1, column=column, sticky="nsew", padx=padding, pady=(4, 0))
+            self.machine_labels[player] = details
 
         self.status = tk.StringVar()
-        self.stats = tk.StringVar()
         tk.Label(panel, textvariable=self.status, bg=self.PAPER, fg=self.INK,
                  font=("Segoe UI", 11, "bold"), wraplength=380, justify="left").pack(
                      anchor="w", pady=(10, 14))
@@ -91,8 +105,6 @@ class CaroWindow:
         for column, button in enumerate((self.pause_button, self.resign_button, self.end_button)):
             button.grid(row=0, column=column, sticky="ew", padx=(0, 4) if column < 2 else 0)
 
-        tk.Label(panel, textvariable=self.stats, bg=self.PAPER, fg=self.MUTED,
-                 font=("Segoe UI", 10), justify="left").pack(anchor="w", pady=(12, 6))
         self.new_game()
         root.update_idletasks()
         root.minsize(root.winfo_reqwidth(), root.winfo_reqheight())
@@ -122,8 +134,9 @@ class CaroWindow:
                 algorithms.append(field.get())
         for field in (self.depth, self.limit):
             field.configure(state="readonly" if MINIMAX in algorithms else "disabled")
+        has_mcts = any(algorithm in MCTS_ALGORITHMS for algorithm in algorithms)
         for field in (self.iterations, self.exploration):
-            field.configure(state="readonly" if MCTS in algorithms else "disabled")
+            field.configure(state="readonly" if has_mcts else "disabled")
 
     def stop_search(self):
         if self.timer is not None:
@@ -142,6 +155,33 @@ class CaroWindow:
     def resigning_player(self):
         return self.human if self.human is not None else self.player
 
+    def machine_details(self, player):
+        algorithm = self.algorithms[player]
+        depth, limit, iterations, exploration = self.settings
+        lines = [algorithm]
+        if algorithm == MINIMAX:
+            lines.append(f"Độ sâu {depth} · Tối đa {limit} ứng viên")
+        elif algorithm in MCTS_ALGORITHMS:
+            lines.append(f"Ngân sách {iterations} mô phỏng · c = {exploration}")
+        elif algorithm == RANDOM_GUIDED:
+            lines.append("Ưu tiên thắng hoặc chặn, rồi bốc thăm có trọng số.")
+        else:
+            lines.append("Các ô trống có xác suất như nhau.")
+
+        if self.finished:
+            lines.append("Ván đã kết thúc.")
+        elif self.paused:
+            lines.append("Tạm dừng.")
+        elif player != self.player:
+            lines.append("Chờ lượt.")
+        elif self.search is None:
+            lines.append("Chuẩn bị chọn nước.")
+        else:
+            lines.append(self.SEARCH_STATUS[algorithm])
+
+        lines.extend(("", self.last_search.get(player, "Chưa đánh nước nào.")))
+        return "\n".join(lines)
+
     def update_controls(self):
         for player, label in self.turn_labels.items():
             active = self.player == player and not self.finished
@@ -153,6 +193,12 @@ class CaroWindow:
                 fg="white" if active else self.INK,
                 height=2
             )
+            details = self.machine_labels[player]
+            if player == self.human:
+                details.grid_remove()
+            else:
+                details.grid()
+                details.configure(text=self.machine_details(player))
         state = "disabled" if self.finished else "normal"
         self.pause_button.configure(text="Tiếp tục" if self.paused else "Tạm dừng", state=state)
         self.resign_button.configure(text=f"Đầu hàng ({SYMBOLS[self.resigning_player()]})", state=state)
@@ -198,7 +244,7 @@ class CaroWindow:
         self.move_count = 0
         self.finished = False
         self.paused = False
-        self.stats.set("")
+        self.last_search = {}
         self.draw_board()
         self.next_turn()
 
@@ -271,6 +317,7 @@ class CaroWindow:
             choose_ai_move, snapshot, self.player, self.algorithms[self.player], self.settings,
             self.cancelled
         )
+        self.update_controls()
         self.poll_search()
 
     def poll_search(self):
@@ -280,7 +327,8 @@ class CaroWindow:
             return
         move, details = self.search.result()
         self.search = self.cancelled = None
-        self.stats.set(f"Máy {SYMBOLS[self.player]} đánh {move_label(move)}\n{details}")
+        _, _, result = details.partition("\n")
+        self.last_search[self.player] = f"Nước trước: {move_label(move)}\n{result}"
         self.place_move(move)
 
 
