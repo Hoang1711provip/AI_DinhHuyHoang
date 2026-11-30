@@ -2,7 +2,7 @@
 
 import random
 
-from board import legal_moves
+from game.board import legal_moves
 
 
 def choose_move(board, rng=None):
