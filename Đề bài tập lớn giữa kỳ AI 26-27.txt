@@ -1,0 +1,179 @@
+﻿HỌC PHẦN TRÍ TUỆ NHÂN TẠO | NĂM HỌC 2026-2027
+
+ĐỀ BÀI TẬP LỚN - KIỂM TRA GIỮA KỲ
+HỌC PHẦN: TRÍ TUỆ NHÂN TẠO
+
+I. MỤC TIÊU VÀ NGUYÊN TẮC CHUNG
+Sinh viên vận dụng kiến thức về tìm kiếm đối kháng, cắt tỉa cây tìm kiếm và tìm kiếm dựa trên mô
+phỏng để xây dựng tác nhân chơi cờ; đồng thời biết tổ chức thực nghiệm, trực quan hóa kết quả và
+bảo vệ phương án cài đặt.
+ Nhóm tự phân công nhiệm vụ nhưng mỗi thành viên phải hiểu toàn bộ sản phẩm.
+ Ngôn ngữ lập trình tự chọn (ví dụ: Python, Java, C/C++); chương trình phải chạy được khi giảng
+
+viên kiểm tra trực tiếp.
+ Bài 1 là bắt buộc. Bài 2 là nội dung khuyến khích, không thay thế yêu cầu của Bài 1.
+
+II. BÀI 1 - NỘI DUNG BẮT BUỘC
+1. Bài toán và luật chơi
+ Xây dựng trò chơi cờ Caro trên bàn cờ 9 × 9, hai người chơi X và O, lần lượt đánh vào ô trống.
+ Người chơi thắng khi tạo được ít nhất 05 quân liên tiếp theo chiều ngang, dọc hoặc một trong hai
+
+đường chéo; không áp dụng luật cấm nước đi hoặc chặn hai đầu.
+ Ván cờ hòa khi bàn cờ đầy mà không có người thắng. Không cho phép đánh lên ô đã có quân;
+
+chương trình phải thông báo kết quả kết thúc ván.
+ Phải có chế độ người chơi đấu với máy và máy đấu với máy. Giao diện có thể là dòng lệnh hoặc
+
+đồ họa; bảo đảm dễ quan sát và thao tác.
+2. Thuật toán MiniMax kết hợp cắt tỉa Alpha-Beta
+a) Cài đặt MiniMax trên trạng thái trò chơi đã xây dựng; giải thích vai trò của nút MAX, MIN, hàm
+đánh giá trạng thái và điều kiện kết thúc.
+b) Áp dụng cắt tỉa Alpha-Beta; cho phép thiết lập độ sâu tìm kiếm d (tối thiểu hỗ trợ d = 2) và chiến
+lược giới hạn số nước đi ứng viên để tránh bùng nổ không gian tìm kiếm.
+c) Cho phép hiển thị hoặc ghi nhật ký ít nhất: nước đi được chọn, độ sâu, thời gian suy luận và số nút
+đã duyệt; giải thích hiệu quả của cắt tỉa so với MiniMax không cắt tỉa trên một số trạng thái thử
+nghiệm.
+3. Thuật toán Monte Carlo Tree Search kết hợp UCT
+a) Cài đặt đầy đủ bốn giai đoạn: Selection (lựa chọn), Expansion (mở rộng), Simulation/Rollout (mô
+phỏng) và Backpropagation (lan truyền ngược).
+b) Ở giai đoạn lựa chọn, sử dụng chỉ số UCT: UCT(i) = Wᵢ/Nᵢ + c × √[ln(Nₚ)/Nᵢ]. Trong đó Nᵢ là số
+lượt thăm nút con; Wᵢ là tổng phần thưởng của nút con; Nₚ là số lượt thăm nút cha; c > 0 điều khiển
+cân bằng khai thác-khám phá. Nút chưa từng thăm phải có cơ chế ưu tiên khám phá riêng (không
+chia cho 0).
+c) Công bố quy ước phần thưởng (ví dụ: thắng = 1, hòa = 0,5, thua = 0) và nhất quán về góc nhìn
+người chơi khi lan truyền ngược; cho phép cấu hình số lượt mô phỏng/iteration.
+d) Khi kết thúc các iteration, chọn nước đi theo số lượt thăm lớn nhất N (mặc định); giải thích tại sao
+quy tắc này thường được sử dụng thay vì chỉ chọn W/N lớn nhất.
+e) Đánh giá bằng thực nghiệm tỷ lệ thắng, hòa, thua. Không yêu cầu hoặc khẳng định MCTS luôn
+thắng/không bao giờ thua trong mọi tình huống.
+
+Đề bài tập lớn giữa kỳ • Trang 1
+
+
+
+HỌC PHẦN TRÍ TUỆ NHÂN TẠO | NĂM HỌC 2026-2027
+
+4. Thực nghiệm, so sánh và phân tích
+a) Tổ chức đối sánh tối thiểu giữa: (i) Random - chọn nước đi hợp lệ ngẫu nhiên, (ii) MiniMax +
+Alpha-Beta, (iii) MCTS + UCT. Các thuật toán phải cùng tuân thủ luật chơi và điều kiện dừng.
+b) Khảo sát c ∈ {0,5; 1,0; 1,4; 2,0} với số iteration cố định; vẽ đồ thị thể hiện tỷ lệ thắng (và báo
+cáo tỷ lệ hòa, thua).
+c) Khảo sát số iteration ∈ {100; 300; 500} với c cố định; vẽ đồ thị thể hiện quan hệ giữa số iteration,
+tỷ lệ thắng và thời gian xử lý.
+d)Mỗi cấu hình cần tối thiểu 20 ván (10 cặp ván hoán đổi người đi trước); khuyến nghị 40 -100
+ván/cấu hình nếu tài nguyên cho phép. Đối thủ và các điều kiện khác phải được cố định khi khảo sát
+từng tham số.
+e) Nêu cấu hình máy, thời gian/giới hạn suy luận, số ván, cách lấy kết quả và (nếu dùng ngẫu nhiên)
+hạt giống random seed. Bảng kết quả phải có: thắng - hòa - thua, tỷ lệ thắng, thời gian trung bình; có
+ít nhất 02 đồ thị.
+f) Phân tích kết quả; lý giải các trường hợp MCTS ra quyết định chưa tốt, tác động của c và iteration,
+đồng thời so sánh ưu/nhược điểm của MiniMax + Alpha-Beta và MCTS.
+
+III. BÀI 2 - PHẦN MỞ RỘNG, KHUYẾN KHÍCH
+Nhóm có thể chọn một hoặc nhiều hướng dưới đây. Nội dung mở rộng phải có mã nguồn hoạt động,
+chứng cứ thực nghiệm và phần giải thích riêng trong báo cáo:
+ Hướng A: Thay rollout ngẫu nhiên bằng rollout có heuristic (chẳng hạn ưu tiên tạo/chặn chuỗi
+
+quân) và đánh giá mức cải thiện so với rollout cơ sở.
+ Hướng B: Mở rộng MCTS sang một trò chơi đối kháng khác (ví dụ: một phiên bản được giới hạn
+
+hợp lý của cờ tướng), mô tả luật chơi và tính đúng đắn của nước đi.
+ Hướng C: Đề xuất một bài toán thực tế có thể giải quyết bằng AI, được giảng viên chấp thuận
+
+trước; phải trình bày dữ liệu đầu vào, phương pháp, tiêu chí đánh giá và bản demo.
+Điểm khuyến khích tối đa 1,0 điểm, chỉ cộng sau khi đã chấm Bài 1 và vấn đáp. Tổng điểm cuối
+cùng không vượt quá 10,0. Điểm khuyến khích được xét theo đóng góp và khả năng giải thích của
+từng sinh viên.
+
+IV. QUY ĐỊNH NỘP BÀI, BÁO CÁO VÀ THI
+1. Sản phẩm phải nộp
+ 01 báo cáo PDF (khuyến nghị 12-20 trang phần nội dung chính, không tính phụ lục), có tên
+
+nhóm, thông tin sinh viên và bảng phân công công việc.
+ Toàn bộ mã nguồn dưới dạng ZIP, có tệp README hướng dẫn cài đặt, chạy chương trình, cấu
+
+hình thuật toán và tái lập thực nghiệm; kèm dữ liệu/kết quả cần thiết.
+ 01 bộ slide trình bày (PPTX hoặc PDF), minh họa kiến trúc, thuật toán, kết quả thực nghiệm và
+
+phần demo.
+ Quy ước tên nộp bài: AI_GK_<MaLop>_Nhom<SoNhom>.zip, chứa ba thư mục BaoCao,
+
+MaNguon, Slide (điền mã lớp/số nhóm thực tế).
+2. Gợi ý bố cục báo cáo
+Chương 1. Giới thiệu bài toán, mục tiêu và phạm vi.
+Chương 2. Cơ sở lý thuyết (MiniMax, Alpha-Beta, MCTS, UCT) và thuật ngữ chính.
+Chương 3. Phân tích, thiết kế chương trình; sơ đồ luồng xử lý, cấu trúc dữ liệu, thuật toán và hàm
+đánh giá.
+
+Đề bài tập lớn giữa kỳ • Trang 2
+
+
+
+HỌC PHẦN TRÍ TUỆ NHÂN TẠO | NĂM HỌC 2026-2027
+
+Chương 4. Thiết kế thực nghiệm, bảng số liệu, đồ thị và phân tích kết quả.
+Chương 5. Kết luận, hạn chế, hướng cải tiến; tài liệu tham khảo, phân công công việc và phụ lục
+(nếu có).
+3. Tổ chức đánh giá
+ Trình bày theo nhóm: 08-10 phút/nhóm, tập trung vào cách giải quyết bài toán và kết quả thực
+
+nghiệm.
+ Demo trực tiếp: chạy trò chơi, chọn giữa hai thuật toán, thay đổi tham số c/iteration/độ sâu và
+
+hiển thị thống kê.
+ Vấn đáp cá nhân: khoảng 05-07 phút/sinh viên; giảng viên có thể yêu cầu giải thích một đoạn mã,
+
+dự đoán hành vi, kiểm tra một trạng thái cờ hoặc thay đổi tham số.
+ Điểm sản phẩm nhóm và điểm vấn đáp cá nhân được chấm riêng. Các thành viên trong cùng
+
+nhóm có thể có điểm giữa kỳ khác nhau.
+
+V. BAREM CHẤM ĐIỂM (THANG 10)
+
+STT Tiêu chí Mô tả mức điểm thành phần Điểm tối
+đa Hình thức
+
+1 MiniMax + Alpha- Trạng thái/hàm đánh giá (0,4); tìm kiếm, lựa chọn nước đi (0,4);
+Beta cắt tỉa đúng (0,5); cấu hình/nhật ký (0,2) 1,5 Nhóm
+
+Đủ 4 giai đoạn (0,6); UCT và xử lý nút chưa thăm (0,5); phần
+2 MCTS + UCT thưởng và backpropagation (0,4); tích hợp, hợp lệ nước đi (0,3); 2,0 Nhóm
+
+chọn nước theo N (0,2)
+
+3 Thực nghiệm và phân Thiết kế đối sánh công bằng (0,4); khảo sát c và iteration (0,5);
+tích bảng số liệu/đồ thị (0,3); nhận xét, lý giải (0,3) 1,5 Nhóm
+
+4 Báo cáo Bố cục, trình bày (0,25); lý thuyết và thiết kế (0,25); số liệu, phân
+tích (0,30); nguồn tham khảo và tính tái lập (0,20) 1,0 Nhóm
+
+5 Trình bày, demo Trình bày mạch lạc, đúng thời lượng (0,3); demo chạy đúng (0,5);
+trả lời câu hỏi chung/phối hợp (0,2) 1,0 Nhóm
+
+6 Vấn đáp cá nhân Hiểu cơ sở lý thuyết (0,8); giải thích mã nguồn (0,8); hiểu thực
+nghiệm, kết quả (0,7); xử lý tình huống/câu hỏi vận dụng (0,7) 3,0 Cá nhân
+
+7,0 điểm
+TỔNG CỘNG 10,0 nhóm + 3,0
+
+điểm cá nhân
+
+Cách tính điểm: Điểm giữa kỳ của mỗi sinh viên = điểm các tiêu chí 1-5 của nhóm + điểm tiêu chí 6
+của cá nhân + điểm khuyến khích (nếu có); làm tròn tối đa 10,0.
+Nguyên tắc chấm: Chỉ cho điểm đối với phần có thể kiểm tra bằng mã nguồn, demo, bảng số liệu
+hoặc giải thích trực tiếp. Bài không chạy được hoặc không cung cấp mã nguồn sẽ không được tính
+điểm các hạng mục chức năng không kiểm chứng được.
+
+VI. LIÊM CHÍNH HỌC THUẬT VÀ LƯU Ý
+ Sinh viên được tham khảo tài liệu, thư viện và công cụ AI hỗ trợ, nhưng phải ghi rõ nguồn/đóng
+
+góp của công cụ và tự chịu trách nhiệm về mã nguồn, kết quả và lập luận.
+ Không sao chép nguyên bài, chia sẻ mã nguồn giữa các nhóm hoặc sử dụng kết quả thí nghiệm
+
+không được thực hiện. Các bài giống nhau bất thường sẽ được kiểm tra bằng vấn đáp và đối
+chiếu mã nguồn.
+
+ Giảng viên có thể thay đổi trạng thái bàn cờ, tham số thuật toán hoặc đối thủ khi kiểm tra trực
+tiếp. Nhóm phải bảo đảm chương trình hoạt động ổn định với các trường hợp hợp lệ.
+
+Đề bài tập lớn giữa kỳ • Trang 3
