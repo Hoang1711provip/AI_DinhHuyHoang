@@ -4,8 +4,8 @@ import unittest
 from concurrent.futures import Future
 from types import SimpleNamespace
 
-from config import ALGORITHMS, MCTS_HEURISTIC
-from game.board import X
+from config import ALGORITHMS, MCTS, MCTS_HEURISTIC
+from game.board import O, X
 from game.game import new_board
 
 try:
@@ -21,15 +21,16 @@ class GuiLogicTests(unittest.TestCase):
 
     def test_heuristic_mcts_details_are_visible(self):
         window = CaroWindow.__new__(CaroWindow)
-        window.algorithms = {X: MCTS_HEURISTIC}
-        window.settings = (6, 8, 300, 1.4)
+        window.algorithms = {X: MCTS_HEURISTIC, O: MCTS}
+        window.settings = {X: (6, 8, 500, 0.5), O: (6, 8, 100, 2.0)}
         window.finished = window.paused = False
         window.player = X
         window.search = object()
         window.last_search = {}
         details = window.machine_details(X)
         self.assertIn("MCTS + UCT (Heuristic)", details)
-        self.assertIn("300 mô phỏng", details)
+        self.assertIn("500 mô phỏng · c = 0.5", details)
+        self.assertIn("100 mô phỏng · c = 2.0", window.machine_details(O))
 
     def test_click_uses_same_origin_as_board(self):
         window = CaroWindow.__new__(CaroWindow)

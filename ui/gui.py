@@ -16,7 +16,7 @@ from config import (
 )
 from game.board import DIRECTIONS, EMPTY, O, SIZE, SYMBOLS, X, inside, wins_at
 from game.game import choose_ai_move, move_label, new_board
-from game.storage import HistoryError, HistoryStore, summarize, timestamp
+from game.storage import HistoryError, HistoryStore, settings_snapshot, summarize, timestamp
 from ui import dialogs
 from ui.theme import (
     GOLD, INK, MUTED, O_COLOR, PANEL_BG, X_COLOR, render_bamboo_counter, render_board_paper,
@@ -290,7 +290,7 @@ class CaroWindow:
 
         self.settings_window = tk.Toplevel(self.root)
         self.settings_window.title("Cấu hình ván mới")
-        self.settings_window.geometry("470x365")
+        self.settings_window.minsize(470, 0)
         self.settings_window.configure(bg=panel_bg)
         self.settings_window.transient(self.root)
         self.settings_window.protocol("WM_DELETE_WINDOW", self.settings_window.withdraw)
@@ -318,8 +318,13 @@ class CaroWindow:
         self.limit = self.option(
             options, 2, 1, "Nước ứng viên tối đa", tuple(range(1, 13)), DEFAULT_LIMIT - 1
         )
-        self.iterations = self.option(options, 3, 0, "Lượt mô phỏng MCTS", ITERATIONS, 1)
-        self.exploration = self.option(options, 3, 1, "Hệ số UCT c", EXPLORATIONS, 2)
+        self.mcts_fields = {}
+        for column, player in enumerate((X, O)):
+            symbol = SYMBOLS[player]
+            self.mcts_fields[player] = (
+                self.option(options, 3, column, f"MCTS {symbol} · Lượt mô phỏng", ITERATIONS, 1),
+                self.option(options, 4, column, f"MCTS {symbol} · Hệ số UCT c", EXPLORATIONS, 2),
+            )
         for field in (self.mode, self.side, self.algorithm_x, self.algorithm_o):
             field.bind("<<ComboboxSelected>>", self.on_options_change)
         self.on_options_change()
@@ -385,11 +390,11 @@ class CaroWindow:
             field.configure(state="disabled" if player == human else "readonly")
             if player != human:
                 algorithms.append(field.get())
+            has_mcts = player != human and field.get() in MCTS_ALGORITHMS
+            for setting in self.mcts_fields[player]:
+                setting.configure(state="readonly" if has_mcts else "disabled")
         for field in (self.depth, self.limit):
             field.configure(state="readonly" if MINIMAX in algorithms else "disabled")
-        has_mcts = any(algorithm in MCTS_ALGORITHMS for algorithm in algorithms)
-        for field in (self.iterations, self.exploration):
-            field.configure(state="readonly" if has_mcts else "disabled")
 
     def stop_search(self):
         self.generation += 1
@@ -439,7 +444,7 @@ class CaroWindow:
 
     def machine_details(self, player):
         algorithm = self.algorithms[player]
-        depth, limit, iterations, exploration = self.settings
+        depth, limit, iterations, exploration = self.settings[player]
         lines = [f"Máy {SYMBOLS[player]} · {algorithm}"]
         if algorithm == MINIMAX:
             lines.append(f"Sâu {depth} · {limit} ứng viên")
@@ -533,8 +538,7 @@ class CaroWindow:
             "human": SYMBOLS[self.human] if self.human is not None else None,
             "algorithm_x": self.algorithms[X] if self.human != X else None,
             "algorithm_o": self.algorithms[O] if self.human != O else None,
-            "settings": dict(zip(("depth", "limit", "iterations", "exploration"),
-                                 self.settings)),
+            "settings": settings_snapshot(self.settings),
             "result": result, "reason": reason, "moves": self.move_count,
             "duration_seconds": round(monotonic() - self.started_clock, 1),
         }
@@ -595,10 +599,12 @@ class CaroWindow:
         self.human = self.selected_human()
         self.game_mode = self.mode.get()
         self.algorithms = {X: self.algorithm_x.get(), O: self.algorithm_o.get()}
-        self.settings = (
-            int(self.depth.get()), int(self.limit.get()),
-            int(self.iterations.get()), float(self.exploration.get())
-        )
+        depth, limit = int(self.depth.get()), int(self.limit.get())
+        self.settings = {
+            player: (depth, limit, int(iterations.get()), float(exploration.get()))
+            for player, (iterations, exploration) in self.mcts_fields.items()
+            if player != self.human
+        }
         self.game_id = str(uuid4())
         self.started_at = timestamp()
         self.started_clock = monotonic()
@@ -767,7 +773,8 @@ class CaroWindow:
         snapshot = [row[:] for row in self.board]
         self.cancelled = Event()
         self.search = self.executor.submit(
-            choose_ai_move, snapshot, self.player, self.algorithms[self.player], self.settings,
+            choose_ai_move, snapshot, self.player, self.algorithms[self.player],
+            self.settings[self.player],
             self.cancelled
         )
         self.update_controls()

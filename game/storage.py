@@ -6,6 +6,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from game.board import SYMBOLS
 
 SCHEMA_VERSION = 1
 HUMAN_MODE = "Người đấu với máy"
@@ -24,6 +25,12 @@ def history_path():
 
 def timestamp():
     return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def settings_snapshot(settings):
+    """Ghi cấu hình của từng máy bằng ký hiệu quân cờ."""
+    fields = ("depth", "limit", "iterations", "exploration")
+    return {SYMBOLS[player]: dict(zip(fields, values)) for player, values in settings.items()}
 
 
 class HistoryStore:

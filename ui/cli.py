@@ -10,7 +10,7 @@ from config import (
 )
 from game.board import COLUMNS, EMPTY, O, SIZE, SYMBOLS, X, wins_at
 from game.game import choose_ai_move, move_label, new_board
-from game.storage import AI_MODE, HUMAN_MODE, HistoryError, HistoryStore, timestamp
+from game.storage import AI_MODE, HUMAN_MODE, HistoryError, HistoryStore, settings_snapshot, timestamp
 
 
 def show_board(board):
@@ -64,8 +64,7 @@ def play_game(human, algorithms, settings, history=None):
             "mode": HUMAN_MODE if human is not None else AI_MODE,
             "human": SYMBOLS[human] if human is not None else None,
             "algorithm_x": algorithms.get(X), "algorithm_o": algorithms.get(O),
-            "settings": dict(zip(("depth", "limit", "iterations", "exploration"),
-                                 settings)),
+            "settings": settings_snapshot(settings),
             "result": result, "reason": reason, "moves": moves,
             "duration_seconds": round(monotonic() - started_clock, 1),
         }
@@ -82,7 +81,7 @@ def play_game(human, algorithms, settings, history=None):
                 finish("cancelled", "manual_end")
                 return
         else:
-            move, details = choose_ai_move(board, player, algorithms[player], settings)
+            move, details = choose_ai_move(board, player, algorithms[player], settings[player])
             print(f"Máy {SYMBOLS[player]} đánh {move_label(move)}")
             print(details)
 
@@ -129,7 +128,6 @@ def launch_cli():
                 algorithms[player] = ALGORITHMS[index - 1]
 
         depth, limit = DEFAULT_DEPTH, DEFAULT_LIMIT
-        iterations, exploration = ITERATIONS[1], EXPLORATIONS[2]
         if MINIMAX in algorithms.values():
             depth = read_number(
                 f"Độ sâu tìm kiếm (1–{MAX_DEPTH}) [{DEFAULT_DEPTH}]: ",
@@ -138,9 +136,16 @@ def launch_cli():
             limit = read_number(
                 f"Số nước ứng viên tối đa (1–12) [{DEFAULT_LIMIT}]: ", 1, 12, DEFAULT_LIMIT
             )
-        if any(algorithm in MCTS_ALGORITHMS for algorithm in algorithms.values()):
-            print(" · ".join(f"{index} = {value}" for index, value in enumerate(ITERATIONS, 1)))
-            iterations = ITERATIONS[read_number("Chọn số lượt mô phỏng [2]: ", 1, 3, 2) - 1]
-            print(" · ".join(f"{index} = {value}" for index, value in enumerate(EXPLORATIONS, 1)))
-            exploration = EXPLORATIONS[read_number("Chọn hệ số UCT c [3]: ", 1, 4, 3) - 1]
-        play_game(human, algorithms, (depth, limit, iterations, exploration), history)
+        settings = {}
+        for player, algorithm in algorithms.items():
+            iterations, exploration = ITERATIONS[1], EXPLORATIONS[2]
+            if algorithm in MCTS_ALGORITHMS:
+                symbol = SYMBOLS[player]
+                print(" · ".join(f"{index} = {value}" for index, value in enumerate(ITERATIONS, 1)))
+                index = read_number(f"Lượt mô phỏng máy {symbol} [2]: ", 1, len(ITERATIONS), 2)
+                iterations = ITERATIONS[index - 1]
+                print(" · ".join(f"{index} = {value}" for index, value in enumerate(EXPLORATIONS, 1)))
+                index = read_number(f"Hệ số UCT c máy {symbol} [3]: ", 1, len(EXPLORATIONS), 3)
+                exploration = EXPLORATIONS[index - 1]
+            settings[player] = (depth, limit, iterations, exploration)
+        play_game(human, algorithms, settings, history)
