@@ -312,18 +312,19 @@ class CaroWindow:
         self.side = self.option(options, 0, 1, "Quân của bạn", ("X", "O"), 0)
         self.algorithm_x = self.option(options, 1, 0, "Thuật toán máy X", ALGORITHMS, 1)
         self.algorithm_o = self.option(options, 1, 1, "Thuật toán máy O", ALGORITHMS, 1)
-        self.depth = self.option(
-            options, 2, 0, "Độ sâu MiniMax", tuple(range(1, MAX_DEPTH + 1)), DEFAULT_DEPTH - 1
-        )
-        self.limit = self.option(
-            options, 2, 1, "Nước ứng viên tối đa", tuple(range(1, 13)), DEFAULT_LIMIT - 1
-        )
+        self.minimax_fields = {}
         self.mcts_fields = {}
         for column, player in enumerate((X, O)):
             symbol = SYMBOLS[player]
+            self.minimax_fields[player] = (
+                self.option(options, 2, column, f"MiniMax {symbol} · Độ sâu",
+                            tuple(range(1, MAX_DEPTH + 1)), DEFAULT_DEPTH - 1),
+                self.option(options, 3, column, f"MiniMax {symbol} · Nước ứng viên tối đa",
+                            tuple(range(1, 13)), DEFAULT_LIMIT - 1),
+            )
             self.mcts_fields[player] = (
-                self.option(options, 3, column, f"MCTS {symbol} · Lượt mô phỏng", ITERATIONS, 1),
-                self.option(options, 4, column, f"MCTS {symbol} · Hệ số UCT c", EXPLORATIONS, 2),
+                self.option(options, 4, column, f"MCTS {symbol} · Lượt mô phỏng", ITERATIONS, 1),
+                self.option(options, 5, column, f"MCTS {symbol} · Hệ số UCT c", EXPLORATIONS, 2),
             )
         for field in (self.mode, self.side, self.algorithm_x, self.algorithm_o):
             field.bind("<<ComboboxSelected>>", self.on_options_change)
@@ -385,16 +386,16 @@ class CaroWindow:
     def on_options_change(self, _event=None):
         human = self.selected_human()
         self.side.configure(state="readonly" if human is not None else "disabled")
-        algorithms = []
         for player, field in ((X, self.algorithm_x), (O, self.algorithm_o)):
-            field.configure(state="disabled" if player == human else "readonly")
-            if player != human:
-                algorithms.append(field.get())
-            has_mcts = player != human and field.get() in MCTS_ALGORITHMS
+            is_machine = player != human
+            field.configure(state="readonly" if is_machine else "disabled")
+            algorithm = field.get()
+            has_minimax = is_machine and algorithm == MINIMAX
+            for setting in self.minimax_fields[player]:
+                setting.configure(state="readonly" if has_minimax else "disabled")
+            has_mcts = is_machine and algorithm in MCTS_ALGORITHMS
             for setting in self.mcts_fields[player]:
                 setting.configure(state="readonly" if has_mcts else "disabled")
-        for field in (self.depth, self.limit):
-            field.configure(state="readonly" if MINIMAX in algorithms else "disabled")
 
     def stop_search(self):
         self.generation += 1
@@ -599,12 +600,15 @@ class CaroWindow:
         self.human = self.selected_human()
         self.game_mode = self.mode.get()
         self.algorithms = {X: self.algorithm_x.get(), O: self.algorithm_o.get()}
-        depth, limit = int(self.depth.get()), int(self.limit.get())
-        self.settings = {
-            player: (depth, limit, int(iterations.get()), float(exploration.get()))
-            for player, (iterations, exploration) in self.mcts_fields.items()
-            if player != self.human
-        }
+        self.settings = {}
+        for player in (X, O):
+            if player == self.human:
+                continue
+            depth, limit = self.minimax_fields[player]
+            iterations, exploration = self.mcts_fields[player]
+            self.settings[player] = (
+                int(depth.get()), int(limit.get()), int(iterations.get()), float(exploration.get())
+            )
         self.game_id = str(uuid4())
         self.started_at = timestamp()
         self.started_clock = monotonic()

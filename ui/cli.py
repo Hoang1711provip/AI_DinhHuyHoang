@@ -127,20 +127,21 @@ def launch_cli():
                 )
                 algorithms[player] = ALGORITHMS[index - 1]
 
-        depth, limit = DEFAULT_DEPTH, DEFAULT_LIMIT
-        if MINIMAX in algorithms.values():
-            depth = read_number(
-                f"Độ sâu tìm kiếm (1–{MAX_DEPTH}) [{DEFAULT_DEPTH}]: ",
-                1, MAX_DEPTH, DEFAULT_DEPTH
-            )
-            limit = read_number(
-                f"Số nước ứng viên tối đa (1–12) [{DEFAULT_LIMIT}]: ", 1, 12, DEFAULT_LIMIT
-            )
         settings = {}
         for player, algorithm in algorithms.items():
+            symbol = SYMBOLS[player]
+            depth, limit = DEFAULT_DEPTH, DEFAULT_LIMIT
             iterations, exploration = ITERATIONS[1], EXPLORATIONS[2]
-            if algorithm in MCTS_ALGORITHMS:
-                symbol = SYMBOLS[player]
+            if algorithm == MINIMAX:
+                depth = read_number(
+                    f"Độ sâu máy {symbol} (1–{MAX_DEPTH}) [{DEFAULT_DEPTH}]: ",
+                    1, MAX_DEPTH, DEFAULT_DEPTH
+                )
+                limit = read_number(
+                    f"Nước ứng viên tối đa máy {symbol} (1–12) [{DEFAULT_LIMIT}]: ",
+                    1, 12, DEFAULT_LIMIT
+                )
+            elif algorithm in MCTS_ALGORITHMS:
                 print(" · ".join(f"{index} = {value}" for index, value in enumerate(ITERATIONS, 1)))
                 index = read_number(f"Lượt mô phỏng máy {symbol} [2]: ", 1, len(ITERATIONS), 2)
                 iterations = ITERATIONS[index - 1]
