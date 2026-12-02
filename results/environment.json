@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "cpu": {
+    "model": "Intel(R) Core(TM) Ultra 7 255H",
+    "physical_cores": 16,
+    "logical_cores": 16
+  },
+  "ram_bytes": 33197715456,
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.0",
+  "source_sha256": {
+    "agents/minimax.py": "c0c1cf2acdb275e46c88bb2858befc635081d41448d749bf038884c05887481b",
+    "agents/mcts.py": "716d256bd96687af68a4b0613834eb73cbd88a5ecbbade7943a769fc383f353f",
+    "agents/random_agent.py": "94f8406ca79a5745d17022dd8daeb007873f163c7439eae9e6d0010b0f93ec45",
+    "agents/heuristic.py": "f0ff5c5694f872658d4bea85382872f71eb955ba7482aa7578ac4a837dddc252",
+    "game/board.py": "d2c68dccf22a3d1cd19a97d97b139b607e905f9e387cfde543e9efbadac8e0a9",
+    "game/game.py": "416eb18c33ca75d2fccf53aa5d2083eac29e1e0e250827ca7db8473118f2956c",
+    "config.py": "3af87466512664337b0fe5be883b7d2d19606ef36e75293c0e0ab52bbc65317d",
+    "experiments/plan.py": "e77c1e13e816f559bab1c5cff62af7c24dc7735b760875ccf2265da97c2b6404",
+    "experiments/runner.py": "cbda00a76c3e27ccd538b319953de312f0cbe53baeedc6ca5e515f8d3a7c1816"
+  },
+  "base_seed": 42,
+  "pair_seeds": [
+    2746317213,
+    1181241943,
+    958682846,
+    3163119785,
+    1812140441,
+    127978094,
+    939042955,
+    2340505846,
+    946785248,
+    2530876844,
+    3460967357,
+    2998485882,
+    1461364854,
+    667779376,
+    1445662585,
+    398340369,
+    415393687,
+    3639960595,
+    2592983555,
+    3466589567,
+    3134174160,
+    2303082117,
+    1625792787,
+    2370996465,
+    3701002945,
+    2479708607,
+    3026113008,
+    433797840,
+    1193887545,
+    1566942273,
+    1589915144,
+    2783290795,
+    3131575764,
+    701808367,
+    1629748727,
+    2392080953,
+    2940395823,
+    3332894265,
+    1354860540,
+    1149938334,
+    1351531223,
+    2815087637,
+    1970753705,
+    1137651678,
+    2510777721,
+    1715412119,
+    4284391408,
+    2188398760,
+    470939445,
+    2694860228
+  ],
+  "rng": "random.Random(f'{pair_seed}:{algorithm}')",
+  "pairs_per_matchup": 50,
+  "games_per_matchup": 100,
+  "time_limit_seconds": null,
+  "execution": "sequential",
+  "experiments": {
+    "TN01": [
+      "random_minimax",
+      "random_mcts",
+      "minimax_mcts_base"
+    ],
+    "TN02": [
+      "minimax_mcts_c0.5",
+      "minimax_mcts_c1.0",
+      "minimax_mcts_base",
+      "minimax_mcts_c2.0"
+    ],
+    "TN03": [
+      "minimax_mcts_i100",
+      "minimax_mcts_base",
+      "minimax_mcts_i500"
+    ],
+    "TN04": [
+      "minimax_mcts_base",
+      "minimax_mcts_heuristic"
+    ]
+  },
+  "matchups": [
+    {
+      "id": "random_minimax",
+      "a": {
+        "name": "random",
+        "depth": null,
+        "limit": null,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      }
+    },
+    {
+      "id": "random_mcts",
+      "a": {
+        "name": "random",
+        "depth": null,
+        "limit": null,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 300,
+        "c": 1.4,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_base",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 300,
+        "c": 1.4,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_c0.5",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 300,
+        "c": 0.5,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_c1.0",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 300,
+        "c": 1.0,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_c2.0",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 300,
+        "c": 2.0,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_i100",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 100,
+        "c": 1.4,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_i500",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 500,
+        "c": 1.4,
+        "rollout": "random"
+      }
+    },
+    {
+      "id": "minimax_mcts_heuristic",
+      "a": {
+        "name": "minimax_alpha_beta",
+        "depth": 2,
+        "limit": 5,
+        "iterations": null,
+        "c": null,
+        "rollout": null
+      },
+      "b": {
+        "name": "mcts_uct",
+        "depth": null,
+        "limit": null,
+        "iterations": 300,
+        "c": 1.4,
+        "rollout": "heuristic"
+      }
+    }
+  ]
+}

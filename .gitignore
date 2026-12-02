@@ -1,6 +1,15 @@
 .venv/
+venv/
 .idea/
+.run/
+.vscode/
+*.iml
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+checkpoint.sqlite3
+checkpoint.sqlite3-*
+/results*_checkpoint/
 UI_UPGRADE_PROGRESS.md
-requirements.txt
